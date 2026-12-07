@@ -14,7 +14,7 @@ from database import engine, get_db
 
 # --- Security Config ---
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-SECRET_KEY = "my_secret_password"
+
 ALGORITHM = "HS256"
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
