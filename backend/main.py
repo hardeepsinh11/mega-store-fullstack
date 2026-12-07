@@ -37,7 +37,11 @@ app = FastAPI()
 SECRET_KEY = os.getenv("KEY")
 BASE_URL = os.getenv("BASE_URL")
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "").split(",")
-os.makedirs("static", exist_ok=True)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+
+os.makedirs(STATIC_DIR, exist_ok=True)
 
 app.add_middleware( 
     CORSMiddleware,
@@ -46,8 +50,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.mount("/static", StaticFiles(directory="static"), name="static")
-
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -139,12 +142,13 @@ def add_product(
     if not current_user.is_admin:
         raise HTTPException(status_code=403, detail="Sorry! Only Admin can Add the products")
 
-    file_location = f"static/{file.filename}"
-    
+    filename = os.path.basename(file.filename)
+
+    file_location = os.path.join(STATIC_DIR, filename)
     with open(file_location, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     # શરત 2: ભાવ નેગેટિવ ના હોવો જોઈએ (Price Validation)
-    full_image_url = f"{BASE_URL.rstrip('/')}/static/{file.filename}"
+    full_image_url = f"{BASE_URL.rstrip('/')}/static/{filename}"
    
     new_product = models.Product(
         name=name,
