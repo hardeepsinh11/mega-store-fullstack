@@ -110,7 +110,7 @@ function AddProduct() {
                     onChange={(e) => setDesc(e.target.value)}
                 />
 
-                {/* Image Upload - થોડું ફેન્સી બનાવ્યું છે */}
+                {/* Image Upload - */}
                 <div className="border border-dashed border-gray-400 p-4 rounded-lg bg-gray-50 text-center">
                     <label className="block text-sm font-bold mb-2 text-gray-600">Upload Product Image:</label>
                     <input

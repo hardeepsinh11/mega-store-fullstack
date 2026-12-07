@@ -97,6 +97,34 @@ function Home() {
       alert (error.response?.data?.detail || "Error: Stock is Empty");
     }
   };
+  const deleteProduct = async (id) => {
+    const token = localStorage.getItem("token");
+    const isAdmin = localStorage.getItem("isAdmin") === "true";
+
+    if (!isAdmin) {
+      alert("Only Admin can delete products!");
+      return;
+    }
+
+    if (!window.confirm("Are you sure you want to delete this product?")) {
+      return;
+    }
+
+    try {
+      await axios.delete(`${API_BASE_URL}/products/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      alert("Product deleted successfully! 🗑️");
+      fetchProducts();
+
+    } catch (error) {
+      console.error(error);
+      alert(error.response?.data?.detail || "Failed to delete product");
+    }
+  };
 
    const filteredProducts = products.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -182,13 +210,22 @@ function Home() {
                     <button
                       onClick={() => handleBuy(item.id)}
                       disabled={item.stock <= 0}
-                      className={`w-full py-2.5 rounded-xl font-bold text-white transition shadow-sx text-sm 
-                        ${item.stock > 0
-                          ? "bg-blue-600 hover:bg-blue-700 active:scale-95"
+                      className={`w-full py-2.5 rounded-xl font-bold text-white transition text-sm mb-2
+    ${item.stock > 0
+                          ? "bg-blue-600 hover:bg-blue-700"
                           : "bg-gray-400 cursor-not-allowed"}`}
                     >
-                      {item.stock > 0 ? "Buy Now  🛒" : "Sold Out ❌"}
+                      {item.stock > 0 ? "Buy Now 🛒" : "Sold Out ❌"}
                     </button>
+
+                    {localStorage.getItem("isAdmin") === "true" && (
+                      <button
+                        onClick={() => deleteProduct(item.id)}
+                        className="w-full py-2.5 rounded-xl font-bold text-white bg-red-500 hover:bg-red-700 transition text-sm"
+                      >
+                        🗑️ Delete Product
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

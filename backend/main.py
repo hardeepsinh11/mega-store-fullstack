@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends,File, HTTPException, status,Form, UploadFile
+from fastapi import FastAPI, Depends,File, HTTPException, status,Form, UploadFile,Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordRequestForm,OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -8,8 +8,6 @@ from jose import jwt,JWTError
 import os
 import shutil
 from fastapi.middleware.cors import CORSMiddleware
-
-# આપણી બનાવેલી ફાઈલો ઈમ્પોર્ટ કરીએ
 import models
 import schemas
 from database import engine, get_db
@@ -36,9 +34,9 @@ def create_access_token(data: dict):
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
-
-BASE_URL = os.getenv("BASE_URL", "https://mega-store-fullstack.onrender.com")
-CORS_ORIGINS=os.getenv("CORS_ORIGINS").split(",")
+SECRET_KEY = os.getenv("KEY")
+BASE_URL = os.getenv("BASE_URL")
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "").split(",")
 os.makedirs("static", exist_ok=True)
 
 app.add_middleware( 
@@ -84,7 +82,7 @@ def read_root():
 
 # --- Signup API ---
 @app.post("/signup")
-def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
+def signup(user= schemas.UserCreate, db: Session = Depends(get_db)):
     # નોંધ: હવે આપણે 'models.User' અને 'schemas.UserCreate' વાપરવું પડશે
     existing_user = db.query(models.User).filter(models.User.email == user.email).first()
     if existing_user:
@@ -165,7 +163,17 @@ def add_product(
 def read_products(db: Session = Depends(get_db)):
     products = db.query(models.Product).all()
     return products
+@app.delete("/products/{product_id}")
+def delete_product(product_id: int, db: Session = Depends(get_db)):
+    product = db.query(models.Product).filter(models.Product.id == product_id).first()
 
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    db.delete(product)
+    db.commit()
+
+    return {"message": "Product deleted successfully"}
 @app.post("/buy/{product_id}")
 def buy_product(product_id: int, db: Session = Depends(get_db)):
     # 1. પ્રોડક્ટ શોધો
